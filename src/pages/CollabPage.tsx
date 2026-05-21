@@ -135,10 +135,55 @@ export function CollabPage() {
   const [selectedId, setSelectedId] = useState<string | null>("ag-001")
   const [filterType, setFilterType] = useState<string>("all")
 
+  // 待我决断的议题（高优且状态为讨论中或待讨论）
+  const pendingDecisions = agendas.filter(
+    (a) => a.priority === "high" && (a.status === "discussing" || a.status === "pending")
+  )
+
   return (
     <div className="h-full flex flex-col">
-      {/* 整体可滚动区域：导航卡片 + 内容 */}
+      {/* 整体可滚动区域 */}
       <div className="flex-1 overflow-y-auto">
+        {/* ── 待我决断 ── */}
+        {pendingDecisions.length > 0 && (
+          <div className="border-b border-border px-6 py-4">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-sm font-semibold text-foreground">待我决断</span>
+              <span className="text-xs px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive font-medium">{pendingDecisions.length}</span>
+            </div>
+            <div className="space-y-2">
+              {pendingDecisions.map((agenda) => {
+                const typeCfg = agendaTypeConfig[agenda.agendaType]
+                const TypeIcon = typeCfg.icon
+                return (
+                  <button
+                    key={agenda.id}
+                    onClick={() => { setActiveSection("agenda"); setSelectedId(agenda.id) }}
+                    className="w-full flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3 text-left hover:border-primary/30 hover:shadow-sm transition-all"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className={cn("p-1.5 rounded-lg shrink-0", typeCfg.bg)}>
+                        <TypeIcon className={cn("w-3.5 h-3.5", typeCfg.color)} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-foreground truncate">{agenda.topic}</div>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span>{agenda.initiator}</span>
+                          <span>·</span>
+                          <span>{agenda.deptInvolved.join("、")}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="shrink-0 flex items-center gap-2 ml-3">
+                      <span className="text-[10px] text-muted-foreground">{agenda.status === "discussing" ? "讨论中" : "待讨论"}</span>
+                      <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary font-medium">决断</span>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
         {/* 顶部五模块导航卡片（不吸顶，随页面滚动） */}
         <div className="border-b border-border bg-card px-6 py-4">
           <div className="grid grid-cols-5 gap-3 max-w-[1400px]">
@@ -729,6 +774,16 @@ function AgendaDetailPanel({ agenda, onClose }: { agenda: Agenda; onClose: () =>
             <div className="flex flex-wrap gap-1.5">{agenda.coordinators.map((c) => <span key={c} className="text-xs px-2 py-0.5 bg-primary/10 rounded text-primary font-medium">{c}</span>)}</div>
           </div>
         </div>
+        {/* AI 争议摘要 */}
+        <div className="h-px bg-border" />
+        <div>
+          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">争议摘要</div>
+          <div className="bg-muted rounded-lg p-3 text-xs text-foreground leading-relaxed space-y-1.5">
+            <p>资管部门主张按存量客户口径维护，投行部门主张按新客策略推进。客户价值大，缺乏跨部门协同机制。</p>
+            <p className="text-primary font-medium">建议：由陶总指定牵头部门，建立联合服务机制。</p>
+          </div>
+        </div>
+
         {agenda.decision && (
           <>
             <div className="h-px bg-border" />
